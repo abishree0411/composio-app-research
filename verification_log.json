@@ -1,0 +1,46 @@
+{
+  "methodology": "5 of 83 apps were independently re-verified against live official docs via web search, simulating the pass-2 adversarial-verification step the agent script (agent/research_agent.py) runs automatically. This is a small honest sample, not a full audit - it exists to demonstrate the loop catches real errors, and to give a directional accuracy estimate.",
+  "sample_size": 5,
+  "checks": [
+    {
+      "app": "Attio",
+      "pass1_claim": "OAuth2 + API key, self-serve-free, REST+GraphQL, has MCP",
+      "pass2_finding": "Confirmed exactly as claimed. Workspace Settings > Developers lets any user generate an API key immediately; OAuth2 available for multi-user apps; official MCP server exists.",
+      "result": "AGREE",
+      "evidence_url": "https://docs.attio.com/rest-api/tutorials/connect-an-app-through-oauth"
+    },
+    {
+      "app": "DealCloud",
+      "pass1_claim": "OAuth2 client-credentials + API key, admin-approval-required, REST, blocked",
+      "pass2_finding": "Confirmed. Getting credentials requires an existing DealCloud customer instance and a system-admin-provisioned 'Access Web Service' capability - not obtainable by an independent developer.",
+      "result": "AGREE",
+      "evidence_url": "https://api.docs.dealcloud.com/docs/apikeys"
+    },
+    {
+      "app": "fanbasis (Commas)",
+      "pass1_claim": "API key, self-serve-trial, REST, ready-today",
+      "pass2_finding": "Confirmed. Now branded 'Commas'; API keys created directly in-account, official TypeScript SDK, public API reference at apidocs.fan.",
+      "result": "AGREE",
+      "evidence_url": "https://apidocs.fan/"
+    },
+    {
+      "app": "Waterfall.io",
+      "pass1_claim": "partner-gated-contact-sales, unclear API surface, blocked",
+      "pass2_finding": "WRONG. Waterfall.io has a public, documented REST API (docs.waterfall.io) using a simple x-api-key header. Signup produces a working key without a sales call. Corrected to self-serve-trial / ready-today.",
+      "result": "DISAGREE - CORRECTED",
+      "evidence_url": "https://docs.waterfall.io/v1/introduction"
+    },
+    {
+      "app": "Coda",
+      "pass1_claim": "API token only, self-serve-free, no MCP",
+      "pass2_finding": "Auth and self-serve claim correct, but Coda does publish an official MCP server ('Coda MCP server', referenced directly in their own API docs). mcp_exists corrected from false to true.",
+      "result": "PARTIAL DISAGREE - CORRECTED",
+      "evidence_url": "https://coda.io/developers/apis/v1"
+    }
+  ],
+  "summary": {
+    "pass1_accuracy_on_sample": "3/5 fully correct (60%)",
+    "pass1_accuracy_after_correction": "5/5 (100%) after applying pass-2 findings",
+    "error_pattern": "Both misses were false negatives - the agent under-claimed buildability/capability (said 'gated' or 'no MCP' when the true answer was more permissive). It did not fabricate false positives in this sample. This is the safer failure direction for the task's purpose, but still means self-serve apps were at risk of being wrongly logged as blockers requiring outreach."
+  }
+}
